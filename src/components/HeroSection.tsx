@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
 import { BRAND } from "@/data/site";
@@ -8,29 +7,6 @@ import { EDITORIAL_EASE, LineMaskReveal } from "./MotionPrimitives";
 
 export function HeroSection() {
   const prefersReduced = useReducedMotion();
-  const videoRef = useRef<HTMLVideoElement | null>(null);
-  const [videoReady, setVideoReady] = useState(false);
-  const [videoFailed, setVideoFailed] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
-
-  useEffect(() => {
-    const check = () => setIsMobile(window.innerWidth < 768);
-    check();
-    window.addEventListener("resize", check);
-    return () => window.removeEventListener("resize", check);
-  }, []);
-
-  useEffect(() => {
-    const vid = videoRef.current;
-    if (!vid || prefersReduced) return;
-    vid.play().catch(() => {
-      setVideoFailed(true);
-    });
-  }, [prefersReduced, isMobile]);
-
-  const activeVideoSrc = isMobile
-    ? "/videos/hero-film-mobile.mp4"
-    : "/videos/hero-film.mp4";
 
   return (
     <section
@@ -40,48 +16,27 @@ export function HeroSection() {
     >
       {/* Exhibition Frame */}
       <div className="relative flex min-h-[calc(100svh-1.5rem)] w-full flex-1 flex-col justify-end overflow-hidden sm:min-h-[calc(100svh-2.5rem)] md:min-h-[calc(100svh-3rem)]">
-        {/* Background Video + Poster */}
+        {/* Main Hero Portrait Image — natural crop preserving faces & outfits */}
         <motion.div
-          initial={prefersReduced ? false : { scale: 1.06 }}
+          initial={prefersReduced ? false : { scale: 1.04 }}
           animate={prefersReduced ? false : { scale: 1 }}
           transition={{ duration: 10, ease: "easeOut" }}
           className="absolute inset-0"
         >
           <Image
-            src="/images/hero-poster.jpg"
-            alt="Golden hour Indian bride and groom walking hand in hand through a sunlit Udaipur courtyard"
+            src="/images/frame-and-forever-hero.jpg"
+            alt="Indian bride and groom in champagne-gold lehenga and ivory sherwani walking hand in hand through a sunlit sandstone palace courtyard"
             fill
             preload
             sizes="100vw"
-            className="object-cover object-center"
+            className="object-cover object-[50%_42%] sm:object-[50%_38%] md:object-[50%_35%] lg:object-[50%_34%]"
           />
         </motion.div>
 
-        {!prefersReduced && !videoFailed && (
-          <video
-            ref={videoRef}
-            key={activeVideoSrc}
-            autoPlay
-            muted
-            loop
-            playsInline
-            preload="metadata"
-            poster="/images/hero-poster.jpg"
-            onCanPlay={() => setVideoReady(true)}
-            onError={() => setVideoFailed(true)}
-            aria-hidden="true"
-            className={`absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-1000 ${
-              videoReady ? "opacity-100" : "opacity-0"
-            }`}
-          >
-            <source src={activeVideoSrc} type="video/mp4" />
-          </video>
-        )}
-
-        {/* Quiet atmospheric scrim so photography shines */}
+        {/* Quiet atmospheric scrim so photography shines and hero text remains crisp */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-b from-[#101010]/55 via-[#101010]/15 to-[#101010]/85"
+          className="absolute inset-0 bg-gradient-to-b from-[#101010]/55 via-[#101010]/15 to-[#101010]/90"
         />
 
         {/* Exhibition Foreground: Minimal Label, Headline & Scroll Indicator Only */}
